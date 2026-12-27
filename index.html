@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CDC 2027: the villas</title>
 <meta name="claude:search" content="A side-by-side comparison of rental villas for a group trip, with a photo, cost per person, pros and cons and a link to each listing. Change the group size, sort, filter, shortlist favourites, and switch between cards and a table. Plain light-grey page with white cards; a trip planner or house picker.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -13,7 +13,7 @@
 *{box-sizing:border-box}
 html{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 body{margin:0}
-.wrap{max-width:1280px;margin:0 auto;padding:0 20px 64px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left))}
 a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -94,16 +94,49 @@ tr.kept td{background:#f3f8ff}
 .mapnote{font-size:13px;color:var(--soft);padding:8px 14px;border-top:1px solid var(--line)}
 .pin{background:var(--ink);color:#fff;border:2px solid #fff;border-radius:999px;width:58px;height:26px;display:flex;align-items:center;justify-content:center;font:700 13px -apple-system,system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pin.kept{background:var(--blue)}
+.dot{display:block;width:18px;height:18px;margin:9px;border-radius:999px;background:var(--ink);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.dot.kept{background:var(--blue)}
 .lm{background:#fff;border:1px solid #999;border-radius:6px;padding:2px 7px;font:600 12px -apple-system,system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .leaflet-popup-content{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:10px 14px}
 details.how{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:14px}
 details.how summary{cursor:pointer;font-weight:600}
 details.how ul{margin:8px 0 0;padding-left:18px}
-@media(max-width:600px){#map{height:340px}}
+
 .notes{margin-top:36px;font-size:14px;color:var(--soft);max-width:80ch}
 .notes p{margin:0 0 8px}
+.fbox>summary{display:none}
+.pcd>summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0;color:var(--blue)}
+.pcd[open]>summary{display:none}
 @media(max-width:700px){.bar{position:static}}
-@media(max-width:600px){h1{font-size:24px}.wrap{padding:0 14px 48px}.cards{grid-template-columns:1fr}}
+@media(max-width:600px){
+  html{font-size:16px}
+  .wrap{padding:0 14px calc(40px + env(safe-area-inset-bottom))}
+  header{padding:18px 0 10px} h1{font-size:24px} .sub{font-size:14px}
+  .bar{padding:8px 0;border-bottom:0;margin-bottom:10px}
+  .bar .in{display:grid;grid-template-columns:auto 1fr;gap:10px}
+  .grp>span{display:none}
+  .step button{width:46px;height:46px} .step output{min-width:40px}
+  .grp select{width:100%;height:46px;font-size:16px}
+  .seg{grid-column:1/-1} .seg button{flex:1;height:44px;text-align:center}
+  .fbox{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 14px}
+  .fbox>summary{display:block;font-weight:600;padding:12px 0;cursor:pointer}
+  .filters{flex-direction:column;gap:0;padding:0 0 8px}
+  .filters label{min-height:44px;font-size:16px} .filters input{width:22px;height:22px}
+  #map{height:320px} .mapnote{font-size:12px} .deskonly{display:none}
+  .cards{grid-template-columns:1fr;gap:14px}
+  .ph{aspect-ratio:3/2}
+  .cb{padding:12px 14px 14px;gap:8px}
+  .card h2{font-size:19px} .price b{font-size:30px}
+  .facts,.where,.pc{font-size:15px} .tag{font-size:13px;padding:4px 9px}
+  .pcd>summary{padding:10px 0;font-size:16px}
+  .pcd[open]>summary{display:block}
+  .pc li{padding:4px 0 4px 18px}
+  .where button{padding:6px 0}
+  .btn{height:48px;font-size:16px}
+  .meta{font-size:13px}
+  .count{margin:10px 0}
+  td.v{min-width:150px} th,td{padding:9px 10px}
+}
 </style>
 </head>
 <body>
@@ -120,7 +153,6 @@ details.how ul{margin:8px 0 0;padding-left:18px}
     </div>
     <div class="grp"><span>Sort</span>
       <select id="sort" aria-label="Sort">
-        <option value="value">Best value score</option>
         <option value="price">Price: low to high</option>
         <option value="pricedesc">Price: high to low</option>
         <option value="proof">Most reviews</option>
@@ -129,7 +161,7 @@ details.how ul{margin:8px 0 0;padding-left:18px}
     </div>
     <div class="seg" role="group" aria-label="View"><button data-view="cards">Cards</button><button data-view="table">Table</button></div>
   </div>
-  <div class="filters">
+  <details class="fbox" id="fbox"><summary>Filters <span id="fn"></span></summary><div class="filters">
     <label><input type="checkbox" data-f="chef">Cook included</label>
     <label><input type="checkbox" data-f="cart">Golf cart included</label>
     <label><input type="checkbox" data-f="proof">3+ reviews</label>
@@ -137,23 +169,14 @@ details.how ul{margin:8px 0 0;padding-left:18px}
     <label><input type="checkbox" data-f="flex">Free cancellation to Feb 28 or later</label>
     <label><input type="checkbox" data-f="kept">My shortlist <span id="keptn"></span></label>
     <label><input type="checkbox" id="fee">Add resort fee ($25 per person per night)</label>
-  </div>
+  </div></details>
 </div>
 
-<div class="mapbox" id="mapbox"><div id="map"></div><div class="mapnote">Each pin shows the price per person. Pins are where Airbnb places each villa; a shaded circle means Airbnb only gives the general area until you book. Tap a pin for the villa.</div></div>
-<details class="how"><summary>How the value score works (out of 10)</summary>
-<ul>
-<li><b>Price, 40%.</b> Cheapest villa on the list gets 10, the most expensive gets 0, the rest scale in between.</li>
-<li><b>What is included, 20%.</b> Cook 4 points, golf cart 3, daily staff 3.</li>
-<li><b>Room for nine, 15%.</b> Full marks at 9 bedrooms and 9 beds; fewer scores proportionally less.</li>
-<li><b>Proof, 15%.</b> Three or more reviews: 10 at a 5.0 rating, falling to 4 at 4.5. One or two reviews: 4. None: 2 if the host is a Superhost, otherwise 0.</li>
-<li><b>Beach, 10%.</b> Straight-line distance from Airbnb's pin to Minitas Beach: 10 within 0.2 miles, 0 at 3 miles or more.</li>
-</ul>
-<p style="margin:8px 0 0;color:var(--soft)">The score is a formula applied the same way to every villa. It only knows what the listings say, and the weights are a judgment call.</p></details>
+<div class="mapbox" id="mapbox"><div id="map"></div><div class="mapnote"><span class="deskonly">Each pin shows the price per person. </span>Pins are where Airbnb places each villa; a shaded circle means Airbnb only gives the general area until you book. Tap a pin for the villa; use + and − to zoom.</div></div>
 <p class="count" id="count" aria-live="polite"></p>
 <div class="cards" id="cards"></div>
 <div class="tablewrap" id="tablewrap" hidden>
-  <table><thead><tr><th></th><th></th><th>Villa</th><th class="n">Value</th><th class="n">Per person</th><th class="n">Total</th><th class="n">Bedrooms</th><th class="n">Beds</th><th class="n">Baths</th><th>Reviews</th><th>Cook</th><th>Golf cart</th><th class="n">To beach</th><th>Free cancellation</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
+  <table><thead><tr><th></th><th></th><th>Villa</th><th class="n">Per person</th><th class="n">Total</th><th class="n">Bedrooms</th><th class="n">Beds</th><th class="n">Baths</th><th>Reviews</th><th>Cook</th><th>Golf cart</th><th class="n">To beach</th><th>Free cancellation</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
 </div>
 
 <section class="notes">
@@ -256,22 +279,16 @@ const clamp = x => Math.max(0,Math.min(1,x));
   V.forEach(v=>{
     const L=LOC[v.id]; v.beach=miles(L[0],L[1],PLACES[0][1],PLACES[0][2]); v.marina=miles(L[0],L[1],PLACES[1][1],PLACES[1][2]);
     v.staff=!NOSTAFF[v.id];
-    const price=10*(hi-v.total)/(hi-lo);
-    const incl=(v.chef?4:0)+(v.cart?3:0)+(v.staff?3:0);
-    const fit=(Math.min(v.br,9)/9*10+Math.min(v.beds,9)/9*10)/2;
-    const proof=v.rev>=3 ? 4+6*clamp(((v.rating||4.5)-4.5)/0.5) : v.rev ? 4 : SUPER[v.id] ? 2 : 0;
-    const beach=10*clamp(1-(v.beach-0.2)/2.8);
-    v.parts={price,incl,fit,proof,beach};
-    v.score=Math.round((price*.40+incl*.20+fit*.15+proof*.15+beach*.10)*10)/10;
   });
 })();
+const PHONE = matchMedia("(max-width:600px)");
 const $ = s => document.querySelector(s);
 const usd = x => "$" + Math.round(x).toLocaleString("en-US");
 const url = v => `https://www.airbnb.com/rooms/${v.id}?check_in=2027-03-05&check_out=2027-03-09&adults=9`;
 const img = (v,w) => `https://a0.muscache.com/im/pictures/${IMG[v.id]}?im_w=${w}`;
 const until = v => (v.cancel.match(/^Free cancellation until ([A-Z][a-z]+ \d+)/)||[,"24 hours only"])[1];
 const stars = v => v.rating ? `${v.rating.toFixed(v.rating%1?2:1)} (${v.rev})` : v.rev ? `${v.rev} review, unrated` : "None yet";
-let S = {n:9, fee:false, sort:"value", view:"cards", f:{}, kept:{}};
+let S = {n:9, fee:false, sort:"price", view:"cards", f:{}, kept:{}};
 try{ const k = JSON.parse(localStorage.getItem("cdc27-kept")||"{}"); if(k && typeof k==="object") S.kept = k; }catch(e){}
 const pp = v => v.total / S.n + (S.fee ? FEE * NIGHTS : 0);
 const passes = v => (!S.f.chef||v.chef) && (!S.f.cart||v.cart) && (!S.f.proof||v.rev>=3) && (!S.f.rooms||v.br>=6) && (!S.f.flex||v.flex) && (!S.f.kept||S.kept[v.id]);
@@ -281,7 +298,8 @@ let MAP=null, PINS={};
 function drawMap(rows){
   if(!window.L){ $("#mapbox").hidden=true; return; }
   if(!MAP){
-    MAP=L.map("map",{scrollWheelZoom:false}).setView([18.418,-68.922],13);
+    MAP=L.map("map",{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false}).setView([18.418,-68.922],13);
+    MAP.zoomControl.setPosition("bottomleft");
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(MAP);
     PLACES.forEach(p=>L.marker([p[1],p[2]],{icon:L.divIcon({className:"",html:`<span class="lm">${p[0]}</span>`,iconSize:null,iconAnchor:[0,10]}),interactive:false,zIndexOffset:-500}).addTo(MAP));
     MAP.layer=L.layerGroup().addTo(MAP);
@@ -290,18 +308,19 @@ function drawMap(rows){
   rows.forEach((v,i)=>{
     const c=LOC[v.id];
     if(!c[2]) L.circle([c[0],c[1]],{radius:350,color:"#1d1d1f",weight:0,fillOpacity:.13,interactive:false}).addTo(MAP.layer);
-    PINS[v.id]=L.marker([c[0],c[1]],{icon:L.divIcon({className:"",html:`<span class="pin ${S.kept[v.id]?"kept":""}">${usd(pp(v))}</span>`,iconSize:[58,26],iconAnchor:[29,13]})}).addTo(MAP.layer)
-      .bindPopup(`<b>${v.name}</b><br>${usd(pp(v))} per person &middot; value ${v.score.toFixed(1)}/10<br>${v.beach.toFixed(1)} mi to Minitas Beach${c[2]?"":" (approx.)"}<br><a href="#c${v.id}">See details</a> &middot; <a href="${url(v)}" target="_blank" rel="noopener">Airbnb</a>`);
+    PINS[v.id]=L.marker([c[0],c[1]],{icon:PHONE.matches ? L.divIcon({className:"",html:`<span class="dot ${S.kept[v.id]?"kept":""}"></span>`,iconSize:[36,36],iconAnchor:[18,18]}) : L.divIcon({className:"",html:`<span class="pin ${S.kept[v.id]?"kept":""}">${usd(pp(v))}</span>`,iconSize:[58,26],iconAnchor:[29,13]})}).addTo(MAP.layer)
+      .bindPopup(`<b>${v.name}</b><br>${usd(pp(v))} per person<br>${v.beach.toFixed(1)} mi to Minitas Beach${c[2]?"":" (approx.)"}<br><a href="#c${v.id}">See details</a> &middot; <a href="${url(v)}" target="_blank" rel="noopener">Airbnb</a>`);
   });
   if(rows.length && !MAP.fitted){ MAP.fitBounds(L.latLngBounds(V.map(v=>LOC[v.id].slice(0,2)).concat(PLACES.map(p=>[p[1],p[2]]))).pad(0.08)); MAP.fitted=true; }
 }
 function render(){
-  const cmp = {value:(a,b)=>(b.score-a.score)||(a.total-b.total), price:(a,b)=>a.total-b.total, pricedesc:(a,b)=>b.total-a.total, proof:(a,b)=>(b.rev-a.rev)||(a.total-b.total), rooms:(a,b)=>(b.br-a.br)||(a.total-b.total)}[S.sort];
+  const cmp = {price:(a,b)=>a.total-b.total, pricedesc:(a,b)=>b.total-a.total, proof:(a,b)=>(b.rev-a.rev)||(a.total-b.total), rooms:(a,b)=>(b.br-a.br)||(a.total-b.total)}[S.sort];
   const rows = [...V].filter(passes).sort(cmp);
   const feeNote = S.fee ? " incl. resort fee" : "";
+  const openIds = new Set([...document.querySelectorAll(".card")].filter(c=>c.querySelector(".pcd")?.open).map(c=>c.id)), had = document.querySelector(".card");
   $("#cards").innerHTML = rows.map((v,i)=>`
     <article class="card ${S.kept[v.id]?"kept":""}" id="c${v.id}" style="scroll-margin-top:12px">
-      <a class="ph" href="${url(v)}" target="_blank" rel="noopener" aria-label="Open ${v.name} on Airbnb"><img loading="lazy" referrerpolicy="no-referrer" src="${img(v,720)}" alt="${v.name}"><span class="score ${v.score>=6.5?"hi":v.score<4?"lo":""}" title="Value score">${v.score.toFixed(1)}<small>/10</small></span></a>
+      <a class="ph" href="${url(v)}" target="_blank" rel="noopener" aria-label="Open ${v.name} on Airbnb"><img loading="lazy" referrerpolicy="no-referrer" src="${img(v,720)}" alt="${v.name}"></a>
       <div class="cb">
         <h2><a href="${url(v)}" target="_blank" rel="noopener">${v.name}</a></h2>
         <div class="price"><b>${usd(pp(v))}</b><span>per person${feeNote} &middot; ${usd(v.total)} total${v.was?`, was ${usd(v.was)}`:""}</span></div>
@@ -312,12 +331,11 @@ function render(){
           <span class="tag ${v.cart?"yes":""}">${v.cart?"Golf cart included":"No golf cart"}</span>
           <span class="tag">Free cancel: ${until(v)}</span>
         </div>
-        <div class="pc">
+        <details class="pcd" ${PHONE.matches?"":"open"}><summary>Pros and cons</summary><div class="pc">
           <div class="p"><h3>Pros</h3><ul>${v.pro.map(x=>`<li>${x}</li>`).join("")}</ul></div>
           <div class="c"><h3>Cons</h3><ul>${v.con.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-        </div>
+        </div></details>
         <div class="where">${v.beach.toFixed(1)} mi to Minitas Beach &middot; ${v.marina.toFixed(1)} mi to the marina${LOC[v.id][2]?"":" (approx.)"} &middot; <button data-map="${v.id}">Show on map</button></div>
-        <div class="brk">Value ${v.score.toFixed(1)}: price ${v.parts.price.toFixed(1)} &middot; included ${v.parts.incl} &middot; room ${v.parts.fit.toFixed(1)} &middot; proof ${v.parts.proof.toFixed(1)} &middot; beach ${v.parts.beach.toFixed(1)}</div>
         <div class="meta">Host: ${v.host}</div>
         <div class="acts"><a class="btn" href="${url(v)}" target="_blank" rel="noopener">View on Airbnb</a><button class="btn" data-keep="${v.id}" aria-pressed="${!!S.kept[v.id]}">${S.kept[v.id]?"&#9733; Shortlisted":"&#9734; Shortlist"}</button></div>
       </div>
@@ -327,7 +345,7 @@ function render(){
       <td><button class="star" data-keep="${v.id}" aria-pressed="${!!S.kept[v.id]}" aria-label="Shortlist ${v.name}">${S.kept[v.id]?"&#9733;":"&#9734;"}</button></td>
       <td><a href="${url(v)}" target="_blank" rel="noopener"><img loading="lazy" referrerpolicy="no-referrer" src="${img(v,240)}" alt=""></a></td>
       <td class="v"><a href="${url(v)}" target="_blank" rel="noopener">${v.name}</a></td>
-      <td class="n"><b>${v.score.toFixed(1)}</b></td><td class="n"><b>${usd(pp(v))}</b></td><td class="n">${usd(v.total)}</td>
+      <td class="n"><b>${usd(pp(v))}</b></td><td class="n">${usd(v.total)}</td>
       <td class="n">${v.br}</td><td class="n">${v.beds}</td><td class="n">${v.ba}</td>
       <td>${stars(v)}</td>
       <td class="${v.chef?"y":"x"}">${v.chef?"Included":"No"}</td>
@@ -335,6 +353,7 @@ function render(){
       <td class="n">${v.beach.toFixed(1)} mi</td><td>${until(v)}</td>
       <td><a href="${url(v)}" target="_blank" rel="noopener">Airbnb &rarr;</a></td>
     </tr>`).join("");
+  if(had) document.querySelectorAll(".card").forEach(c=>{c.querySelector(".pcd").open = openIds.has(c.id)});
   drawMap(rows);
   document.querySelectorAll("#cards img,#tbody img").forEach(i=>i.addEventListener("error",noimg,{once:true}));
   $("#cards").hidden = S.view!=="cards"; $("#tablewrap").hidden = S.view!=="table";
@@ -342,6 +361,7 @@ function render(){
   $("#n").textContent=S.n; $("#less").disabled=S.n<=4; $("#more").disabled=S.n>=16;
   $("#sort").value=S.sort; $("#fee").checked=S.fee;
   document.querySelectorAll("[data-f]").forEach(c=>c.checked=!!S.f[c.dataset.f]);
+  const fnum=Object.values(S.f).filter(Boolean).length+(S.fee?1:0); $("#fn").textContent=fnum?`(${fnum} on)`:"";
   const kn=Object.keys(S.kept).length; $("#keptn").textContent=kn?`(${kn})`:"";
   const over = rows.filter(v=>S.n>v.max).length;
   $("#count").textContent = (rows.length===V.length?`All ${V.length} villas, split ${S.n} ways.`:rows.length?`${rows.length} of ${V.length} villas, split ${S.n} ways.`:"No villa matches all of those filters. Untick one.")
@@ -349,7 +369,7 @@ function render(){
   window.claude?.hot?.snapshot?.(()=>({n:S.n,fee:S.fee,sort:S.sort,view:S.view,f:S.f}));
 }
 function start(d){
-  if(d && typeof d==="object"){ if(d.n>=4&&d.n<=16) S.n=d.n; S.fee=!!d.fee; if(["value","price","pricedesc","proof","rooms"].includes(d.sort)) S.sort=d.sort; if(d.view==="table") S.view="table"; if(d.f&&typeof d.f==="object") S.f=d.f; }
+  if(d && typeof d==="object"){ if(d.n>=4&&d.n<=16) S.n=d.n; S.fee=!!d.fee; if(["price","pricedesc","proof","rooms"].includes(d.sort)) S.sort=d.sort; if(d.view==="table") S.view="table"; if(d.f&&typeof d.f==="object") S.f=d.f; }
   $("#less").onclick=()=>{S.n--;render()}; $("#more").onclick=()=>{S.n++;render()};
   $("#sort").onchange=e=>{S.sort=e.target.value;render()};
   $("#fee").onchange=e=>{S.fee=e.target.checked;render()};
@@ -358,6 +378,7 @@ function start(d){
   document.addEventListener("click",e=>{const m=e.target.closest("[data-map]"); if(m&&MAP){ $("#mapbox").scrollIntoView({behavior:"smooth"}); const p=PINS[m.dataset.map]; if(p){ MAP.setView(p.getLatLng(),15); p.openPopup(); } return; }
     const b=e.target.closest("[data-keep]"); if(!b) return; const id=b.dataset.keep;
     if(S.kept[id]) delete S.kept[id]; else S.kept[id]=1; try{localStorage.setItem("cdc27-kept",JSON.stringify(S.kept))}catch(_){ } render();});
+  $("#fbox").open = !PHONE.matches;
   render();
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
