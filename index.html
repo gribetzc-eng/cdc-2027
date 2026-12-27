@@ -92,7 +92,7 @@ tr.kept td{background:#f3f8ff}
 .mapbox{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:4px 0 6px;scroll-margin-top:12px}
 #map{height:440px}
 .mapnote{font-size:13px;color:var(--soft);padding:8px 14px;border-top:1px solid var(--line)}
-.pin{background:var(--ink);color:#fff;border:2px solid #fff;border-radius:999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font:700 13px -apple-system,system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pin{background:var(--ink);color:#fff;border:2px solid #fff;border-radius:999px;width:58px;height:26px;display:flex;align-items:center;justify-content:center;font:700 13px -apple-system,system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pin.kept{background:var(--blue)}
 .lm{background:#fff;border:1px solid #999;border-radius:6px;padding:2px 7px;font:600 12px -apple-system,system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .leaflet-popup-content{font:14px/1.4 -apple-system,system-ui,sans-serif;margin:10px 14px}
@@ -140,7 +140,7 @@ details.how ul{margin:8px 0 0;padding-left:18px}
   </div>
 </div>
 
-<div class="mapbox" id="mapbox"><div id="map"></div><div class="mapnote">Numbers match the order of the list below. Pins are where Airbnb places each villa; a shaded circle means Airbnb only gives the general area until you book. Tap a pin for the villa.</div></div>
+<div class="mapbox" id="mapbox"><div id="map"></div><div class="mapnote">Each pin shows the price per person. Pins are where Airbnb places each villa; a shaded circle means Airbnb only gives the general area until you book. Tap a pin for the villa.</div></div>
 <details class="how"><summary>How the value score works (out of 10)</summary>
 <ul>
 <li><b>Price, 40%.</b> Cheapest villa on the list gets 10, the most expensive gets 0, the rest scale in between.</li>
@@ -290,8 +290,8 @@ function drawMap(rows){
   rows.forEach((v,i)=>{
     const c=LOC[v.id];
     if(!c[2]) L.circle([c[0],c[1]],{radius:350,color:"#1d1d1f",weight:0,fillOpacity:.13,interactive:false}).addTo(MAP.layer);
-    PINS[v.id]=L.marker([c[0],c[1]],{icon:L.divIcon({className:"",html:`<span class="pin ${S.kept[v.id]?"kept":""}">${i+1}</span>`,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(MAP.layer)
-      .bindPopup(`<b>${i+1}. ${v.name}</b><br>${usd(pp(v))} per person &middot; value ${v.score.toFixed(1)}/10<br>${v.beach.toFixed(1)} mi to Minitas Beach${c[2]?"":" (approx.)"}<br><a href="#c${v.id}">See details</a> &middot; <a href="${url(v)}" target="_blank" rel="noopener">Airbnb</a>`);
+    PINS[v.id]=L.marker([c[0],c[1]],{icon:L.divIcon({className:"",html:`<span class="pin ${S.kept[v.id]?"kept":""}">${usd(pp(v))}</span>`,iconSize:[58,26],iconAnchor:[29,13]})}).addTo(MAP.layer)
+      .bindPopup(`<b>${v.name}</b><br>${usd(pp(v))} per person &middot; value ${v.score.toFixed(1)}/10<br>${v.beach.toFixed(1)} mi to Minitas Beach${c[2]?"":" (approx.)"}<br><a href="#c${v.id}">See details</a> &middot; <a href="${url(v)}" target="_blank" rel="noopener">Airbnb</a>`);
   });
   if(rows.length && !MAP.fitted){ MAP.fitBounds(L.latLngBounds(V.map(v=>LOC[v.id].slice(0,2)).concat(PLACES.map(p=>[p[1],p[2]]))).pad(0.08)); MAP.fitted=true; }
 }
@@ -301,7 +301,7 @@ function render(){
   const feeNote = S.fee ? " incl. resort fee" : "";
   $("#cards").innerHTML = rows.map((v,i)=>`
     <article class="card ${S.kept[v.id]?"kept":""}" id="c${v.id}" style="scroll-margin-top:12px">
-      <a class="ph" href="${url(v)}" target="_blank" rel="noopener" aria-label="Open ${v.name} on Airbnb"><img loading="lazy" referrerpolicy="no-referrer" src="${img(v,720)}" alt="${v.name}"><span class="rank">${i+1} of ${rows.length}</span><span class="score ${v.score>=6.5?"hi":v.score<4?"lo":""}" title="Value score">${v.score.toFixed(1)}<small>/10</small></span></a>
+      <a class="ph" href="${url(v)}" target="_blank" rel="noopener" aria-label="Open ${v.name} on Airbnb"><img loading="lazy" referrerpolicy="no-referrer" src="${img(v,720)}" alt="${v.name}"><span class="score ${v.score>=6.5?"hi":v.score<4?"lo":""}" title="Value score">${v.score.toFixed(1)}<small>/10</small></span></a>
       <div class="cb">
         <h2><a href="${url(v)}" target="_blank" rel="noopener">${v.name}</a></h2>
         <div class="price"><b>${usd(pp(v))}</b><span>per person${feeNote} &middot; ${usd(v.total)} total${v.was?`, was ${usd(v.was)}`:""}</span></div>
