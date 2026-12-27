@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDC 2027: the villas</title>
+<meta name="claude:search" content="A side-by-side comparison of sixteen rental villas for a group trip, with a photo, cost per person, pros and cons and a link to each listing. Change the group size, sort, filter, shortlist favourites, and switch between cards and a table. Plain light-grey page with white cards; a trip planner or house picker.">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--soft:#6e6e73;--line:#e3e3e8;--blue:#0071e3;--green:#1a7f37;--red:#c0392b}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px 64px}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{padding:28px 0 16px}
+h1{font-size:30px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:0}
+
+.bar{position:sticky;top:0;z-index:5;background:rgba(245,245,247,.96);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:8px}
+.bar .in{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.grp{display:flex;align-items:center;gap:8px}
+.grp>span{color:var(--soft);font-size:14px}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.step button{width:40px;height:40px;border:0;background:#fff;font-size:20px;cursor:pointer}
+.step button:disabled{color:#c7c7cc;cursor:default}
+.step output{min-width:34px;text-align:center;font-weight:600;font-size:17px}
+select{height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{height:40px;padding:0 16px;border:0;background:#fff;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:10px;font-size:15px}
+.filters label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;min-height:28px}
+.filters input{width:17px;height:17px;accent-color:var(--blue)}
+.count{color:var(--soft);font-size:14px;margin:12px 0}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.kept{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.ph{display:block;aspect-ratio:16/10;background:#e9e9ee;position:relative}
+.ph{overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px;text-align:center;padding:12px}
+.ph .rank{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h2{font-size:18px;line-height:1.25;margin:0}
+.card h2 a{color:var(--ink)}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price b{font-size:28px;letter-spacing:-.02em}
+.price span{color:var(--soft);font-size:14px}
+.facts{font-size:14px;color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:3px 9px;border-radius:6px;background:#f0f0f3;color:#3a3a3c}
+.tag.yes{background:#e6f4ea;color:var(--green)} .tag.warn{background:#fdf0e6;color:#9a5200}
+.pc{display:grid;gap:10px;font-size:14px}
+.pc h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+.pc .p h3{color:var(--green)} .pc .c h3{color:var(--red)}
+.pc ul{margin:0;padding:0;list-style:none}
+.pc li{padding:2px 0 2px 16px;position:relative}
+.pc li::before{position:absolute;left:0;font-weight:700}
+.pc .p li::before{content:"+";color:var(--green)} .pc .c li::before{content:"\2212";color:var(--red)}
+.meta{font-size:13px;color:var(--soft)}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.btn{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:15px}
+a.btn{background:var(--blue);border-color:var(--blue);color:#fff} a.btn:hover{text-decoration:none;filter:brightness(1.05)}
+.btn[aria-pressed=true]{background:#eaf3ff;border-color:var(--blue);color:var(--blue)}
+
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:980px;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);background:#fafafc;position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.v{white-space:normal;min-width:220px;font-weight:600}
+td img{width:72px;height:48px;object-fit:cover;border-radius:6px;display:block;background:#e9e9ee}
+tr:last-child td{border-bottom:0}
+tr.kept td{background:#f3f8ff}
+.y{color:var(--green);font-weight:600} .x{color:var(--soft)}
+.star{border:0;background:none;font-size:20px;cursor:pointer;color:#b0b0b6;padding:4px}
+.star[aria-pressed=true]{color:var(--blue)}
+[hidden]{display:none!important}
+.notes{margin-top:36px;font-size:14px;color:var(--soft);max-width:80ch}
+.notes p{margin:0 0 8px}
+@media(max-width:700px){.bar{position:static}}
+@media(max-width:600px){h1{font-size:24px}.wrap{padding:0 14px 48px}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>CDC 2027: villa options</h1>
+  <p class="sub">Casa de Campo &middot; March 5 to 9, 2027 &middot; 4 nights &middot; 16 villas from the Airbnb wishlist</p>
+</header>
+
+<div class="bar">
+  <div class="in">
+    <div class="grp"><span>People</span>
+      <div class="step"><button id="less" aria-label="One fewer person">&minus;</button><output id="n">9</output><button id="more" aria-label="One more person">+</button></div>
+    </div>
+    <div class="grp"><span>Sort</span>
+      <select id="sort" aria-label="Sort">
+        <option value="price">Price: low to high</option>
+        <option value="pricedesc">Price: high to low</option>
+        <option value="proof">Most reviews</option>
+        <option value="rooms">Most bedrooms</option>
+      </select>
+    </div>
+    <div class="seg" role="group" aria-label="View"><button data-view="cards">Cards</button><button data-view="table">Table</button></div>
+  </div>
+  <div class="filters">
+    <label><input type="checkbox" data-f="chef">Cook included</label>
+    <label><input type="checkbox" data-f="cart">Golf cart included</label>
+    <label><input type="checkbox" data-f="proof">3+ reviews</label>
+    <label><input type="checkbox" data-f="rooms">6+ bedrooms</label>
+    <label><input type="checkbox" data-f="flex">Free cancellation to Feb 28 or later</label>
+    <label><input type="checkbox" data-f="kept">My shortlist <span id="keptn"></span></label>
+    <label><input type="checkbox" id="fee">Add resort fee ($25 per person per night)</label>
+  </div>
+</div>
+
+<p class="count" id="count" aria-live="polite"></p>
+<div class="cards" id="cards"></div>
+<div class="tablewrap" id="tablewrap" hidden>
+  <table><thead><tr><th></th><th></th><th>Villa</th><th class="n">Per person</th><th class="n">Total</th><th class="n">Bedrooms</th><th class="n">Beds</th><th class="n">Baths</th><th>Reviews</th><th>Cook</th><th>Golf cart</th><th>Free cancellation</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
+</div>
+
+<section class="notes">
+  <p>Prices are the totals Airbnb showed on December 27, 2026 for March 5 to 9, 2027 with nine guests. Changing the number of people only re-divides that total; a host may quote differently for another group size, and checkout can add taxes.</p>
+  <p>The resort fee is what two of the listings quote for Casa de Campo ($25 per adult per night, paid on arrival). Groceries, tips, transfers and anything marked extra are not in these numbers.</p>
+  <p>Everything here comes from the listing pages. Nothing has been confirmed with a host yet.</p>
+</section>
+</div>
+
+<script>
+const NIGHTS = 4, FEE = 25, QUOTED_FOR = 9;
+const V = [
+ {id:"1768365996660576073", name:"Miara Oasis", total:6365, br:4, beds:7, ba:4, max:14, rev:0, rating:null, chef:false, cart:false, flex:true, cancel:"Free cancellation until March 4",
+  host:"Miara Villas, 7 months hosting, replies within an hour",
+  pro:["Cheapest on the list by a wide margin","Butler, housekeeping and laundry included","Pool and hot tub; every bedroom has its own bathroom","Free cancellation until the day before check-in"],
+  con:["Only 4 bedrooms for 9 people: one king room, three rooms with two queens","No reviews, and the host has been on Airbnb 7 months","Golf cart is $75 a night and a chef is $300 a night, both extra","Four bathrooms between nine"]},
+ {id:"1813058002975603190", name:"Charming Villa Near the Polo Club", total:7400, br:6, beds:10, ba:6.5, max:14, rev:0, rating:null, chef:true, cart:false, flex:true, cancel:"Free cancellation until March 4",
+  host:"Digna Evarista, 5 years hosting, 323 reviews on other places",
+  pro:["Second cheapest, with 6 bedrooms and 10 beds","Cook and maid included, 8 a.m. to 4 p.m.","Pool and hot tub","Host has 323 reviews across other listings","Free cancellation until the day before check-in"],
+  con:["Brand-new listing with no reviews of its own","In El Bosque by the polo fields; the listing gives no distance to the beach or marina","No golf cart mentioned","Thin listing: 19 amenities and a three-line description"]},
+ {id:"1662497116807287672", name:"Spacious 8-Bedroom Villa", total:11532, br:8, beds:13, ba:8.5, max:16, rev:4, rating:5.0, chef:false, cart:false, flex:false, cancel:"Free cancellation until February 3, partial refund until February 26",
+  host:"Kevin, Superhost, 4 years hosting, replies within an hour",
+  pro:["8 bedrooms and 13 beds: nearly a room each","5.0 from 4 reviews, Superhost","Pool, hot tub, outdoor dining","Daily maid included, 8 a.m. to 4:30 p.m."],
+  con:["Chef and butler cost extra","Golf cart costs extra","Free cancellation ends February 3","Personal laundry not included"]},
+ {id:"1599554557996494443", name:"New 5BR Oasis Villa", total:11800, br:5, beds:9, ba:6.5, max:12, rev:5, rating:5.0, chef:false, cart:true, flex:false, cancel:"Free cancellation until February 19, partial refund until February 26",
+  host:"Zoe Marie, Superhost, 4 years hosting, replies within an hour",
+  pro:["5.0 from 5 reviews, Superhost; guests single out the host and staff","Six-seater electric golf cart included","Three housekeeping staff daily","Pool, jacuzzi, gazebo, outdoor kitchen with BBQ, golf course views","Indoor and outdoor showers in every bedroom"],
+  con:["5 bedrooms for 9: two king rooms, the rest doubles and a bunk","One six-seater cart for nine people","No cook included; reviews mention a chef, so ask what it costs","Airbnb flags it as usually booked, so it may not last"]},
+ {id:"1610182351554132871", name:"El Bosque 1: Modern Tropical Haven", total:14200, br:6, beds:10, ba:6, max:12, rev:3, rating:5.0, chef:false, cart:false, flex:false, cancel:"Free cancellation until February 3, partial refund until February 26",
+  host:"Michael Cueto, 2 years hosting, replies within an hour",
+  pro:["5.0 from 3 reviews; guests praise the cleanliness and the staff","Modern build: large pool, jacuzzi, outdoor kitchen, big terraces","6 bedrooms, 10 beds","Check-out is 3 p.m., the latest on the list"],
+  con:["Listing does not spell out which staff are included","No golf cart mentioned","Listed with no smoke or carbon monoxide alarm","Free cancellation ends February 3"]},
+ {id:"32935182", name:"Villa Cantabria", total:14600, br:8, beds:14, ba:8, max:16, rev:11, rating:4.73, chef:false, cart:false, flex:false, cancel:"Free cancellation for 24 hours only, partial refund until February 26",
+  host:"MR Luxury Villas, 10 years hosting, 81% response rate",
+  pro:["Most reviewed villa here: 11 reviews, and 9 of them mention the hospitality","8 bedrooms, 14 beds, a bathroom per room","Private pool, hot tub, pool table","On-site staff that guests call helpful"],
+  con:["Lowest rating on the list at 4.73","A March 2026 guest said half the bedrooms had no hot water","Same guest: hard to get replies before the trip","Golf cart is $50 a day extra; resort fee $25 a person a day","Free cancellation lasts only 24 hours after booking"]},
+ {id:"1761157827758901976", name:"Luxury 8-Bedroom Villa", total:14700, br:8, beds:14, ba:9, max:16, rev:0, rating:null, chef:false, cart:false, flex:false, cancel:"Free cancellation until February 3, partial refund until February 26",
+  host:"Zara, 6 years hosting, 4.71 from 14 reviews on other places, replies within an hour",
+  pro:["8 bedrooms, 14 beds, 9 baths","Daily housekeeping and butler included","Pool, hot tub, gazebo, grill, movie area, two kitchens","Inside the resort with beach, pool and marina access"],
+  con:["No reviews on this listing; the host says it was rated 4.9 on a previous account, which cannot be checked","Host's other places average 4.71","No cook or golf cart mentioned","Free cancellation ends February 3"]},
+ {id:"544274174265846296", name:"Casa Jardin", total:16072, br:10, beds:14, ba:10.5, max:16, rev:1, rating:5.0, chef:true, cart:false, flex:false, cancel:"Free cancellation for 24 hours only, partial refund until February 26",
+  host:"Caribbean Holiday Services, 10 years hosting, 64% response rate, replies within a day",
+  pro:["10 bedrooms: a room each with one to spare","Cook, butler and housekeeping included daily, plus a 24/7 concierge","Infinity pool, two hot tubs, private basketball court","About a 5-minute walk to the marina"],
+  con:["One review, from 2022","The title says golf cart, but the description talks about renting one: ask which","Slowest host to reply here apart from two","Free cancellation lasts only 24 hours after booking","Beach is 1.4 miles away by cart"]},
+ {id:"1605301809233037850", name:"New 6BR Home Overlooking the Golf Course", total:16532, br:6, beds:8, ba:7.5, max:14, rev:5, rating:5.0, chef:true, cart:false, flex:true, cancel:"Free cancellation until February 28",
+  host:"Luis, Superhost, 4 years hosting, replies within an hour",
+  pro:["Private chef, butler and two maids included","5.0 from 5 reviews, Superhost, and an Airbnb Luxe listing","Every bedroom has its own bathroom and walk-in closet","Pool and a gazebo over the golf course; near the marina","Free cancellation until February 28"],
+  con:["8 beds for 9 people: three kings, a queen, a room of two doubles and a room of two singles","No golf cart mentioned","Groceries for the chef are not listed as included"]},
+ {id:"1750384596379562671", name:"Brand-New 6BR Villa, Golf Course Views", total:20000, br:6, beds:11, ba:6.5, max:14, rev:0, rating:null, chef:true, cart:false, flex:true, cancel:"Free cancellation until March 4",
+  host:"Luis, Superhost, 4 years hosting, 4.85 from 54 reviews on other places",
+  pro:["Cook, maid and dedicated butler included","Same Superhost as the 6BR golf course home, which has five 5.0 reviews","Brand new, 11 beds, a bathroom per bedroom","Pool, hot tub, house-wide sound system","Free cancellation until the day before check-in"],
+  con:["No reviews on this listing","$3,468 more than the same host's reviewed villa","No golf cart mentioned"]},
+ {id:"48549429", name:"Villa Catalina, Ocean View", total:20000, br:7, beds:12, ba:13.5, max:16, rev:0, rating:null, chef:false, cart:false, flex:true, cancel:"Free cancellation until March 4",
+  host:"Carolina, 8 years hosting, 30% response rate, replies in a few days or more",
+  pro:["Looks out over the Caribbean and Catalina Island","Two jacuzzis, spa, cinema, pool table","7 bedrooms, 12 beds, 13.5 baths","Free cancellation until the day before check-in"],
+  con:["No reviews","Host answers 30% of messages and takes days","Airbnb labels it beachfront, but the host's own text puts Minitas beach 10 minutes away","No staff listed beyond one breakfast","Resort fee of $25 a night per adult stated up front"]},
+ {id:"1665041859689256423", name:"Maison Ivoire", total:20312, br:6, beds:10, ba:5.5, max:14, rev:0, rating:null, chef:false, cart:false, flex:false, cancel:"Free cancellation until February 3, partial refund until February 26",
+  host:"Erik, 8 months hosting, 10% response rate, replies in a few days or more",
+  pro:["Sleek contemporary build with six suites","Pool, hot tub, outdoor kitchen","Smoke and carbon monoxide alarms listed"],
+  con:["No reviews, and a host 8 months on Airbnb","Host answers 10% of messages","No staff mentioned at all","Listing never says it is inside Casa de Campo","Over $20,000 with nothing included that cheaper villas lack"]},
+ {id:"1274579987120912871", name:"7BR Villa, 5-Minute Walk to the Beach", total:20664, br:7, beds:8, ba:8.5, max:16, rev:6, rating:5.0, chef:false, cart:false, flex:false, cancel:"Free cancellation until February 3, partial refund until February 26",
+  host:"Elizabeth Gray, 6 years hosting, replies within a few hours",
+  pro:["Closest to the beach with reviews to back it up: about a 5-minute walk","Airbnb Guest Favorite, 5.0 from 6 reviews","Butler, housekeeper and a property manager who books everything; reviews name them","Staff will make breakfast and lunch","Pool house with grill, bar and TV lounge"],
+  con:["Dinner chef costs extra","Airbnb counts 8 beds, while the host describes three kings, six queens and two bunk sets: confirm","Resort fees paid separately on arrival","Free cancellation ends February 3"]},
+ {id:"1670290314150687418", name:"Luxury Escape with Games and Gym", total:21452, br:6, beds:8, ba:6.5, max:12, rev:1, rating:5.0, chef:true, cart:false, flex:true, cancel:"Free cancellation until February 28",
+  host:"GQ Vacations, Superhost, 5 years hosting, replies within an hour",
+  pro:["Chef cooks breakfast, lunch and dinner; waiter and housekeeper too","Game room, pool table, ping pong, gym, heated jacuzzi, elevator","On the golf course; an Airbnb Luxe listing","Villa manager on call 24/7","Free cancellation until February 28"],
+  con:["One review","8 beds for 9: four kings and two rooms with two queens","Sleeps 12 at most","Groceries not included; staff leave at 5 p.m. unless you pay for more","No golf cart mentioned"]},
+ {id:"1809014232285154462", name:"Luxury Villa with a Games Room", total:22000, br:7, beds:11, ba:11.5, max:16, rev:1, rating:null, chef:false, cart:false, flex:true, cancel:"Free cancellation until February 28",
+  host:"Nicolas, 3 years hosting, 91% response rate, replies within an hour",
+  pro:["7 bedrooms, 11 beds, 11.5 baths","Games room, pool, tropical gardens","Minutes from the marina","Check-out is 2 p.m.","Free cancellation until February 28"],
+  con:["One review, and it is a single full stop","Chef, golf cart, transfers and groceries all cost extra","Staff only 8 a.m. to 5 p.m.","Two of the bedrooms are in a separate building","Second most expensive with less included than villas $5,000 cheaper"]},
+ {id:"1749210436669117622", name:"6BR Villa: Full Staff, Bar, Cinema", total:23357, was:29196, br:6, beds:9, ba:8, max:16, rev:0, rating:null, chef:true, cart:true, flex:true, cancel:"Free cancellation until February 28",
+  host:"Vasiliy, Superhost, 11 years hosting, replies within an hour",
+  pro:["Largest team: private chef, three housekeepers, houseman, gardener","Golf cart included; Minitas beach 8 minutes away","Pool with a swim-up bar, jacuzzi, cinema, gym, billiards, ping pong","Marked down from $29,196","Free cancellation until February 28"],
+  con:["Most expensive on the list","No reviews on this listing","Six king beds plus three sofa beds: for 9, three people share or take a sofa","Host charges more for groups of 13 to 18, so the price depends on head count"]}
+];
+const IMG = {
+ "544274174265846296":"miso/Hosting-544274174265846296/original/1717bf19-22cf-4c6e-b86a-101865bb07fe.png",
+ "1665041859689256423":"hosting/Hosting-1665041859689256423/original/38467fc2-1034-4b95-b0f2-c210d9ba4a7d.jpeg",
+ "1761157827758901976":"hosting/Hosting-1761157827758901976/original/c9a6e507-98c0-4b40-87a7-3b5cfeaa183f.jpeg",
+ "1750384596379562671":"hosting/Hosting-1750384596379562671/original/03e7f01f-0077-4b78-8b37-63405e036130.jpeg",
+ "1749210436669117622":"hosting/Hosting-1749210436669117622/original/43e48946-09a4-4e80-ae2d-cfc71db1bfeb.jpeg",
+ "32935182":"miso/Hosting-32935182/original/307d9a96-d721-47da-9c5b-304120cf72f4.jpeg",
+ "48549429":"bea29c43-82a8-4931-a91e-023cf5793b76.jpg",
+ "1813058002975603190":"hosting/Hosting-1813058002975603190/original/f12bf4bd-c844-451c-b379-d782127bb9f2.jpeg",
+ "1809014232285154462":"hosting/Hosting-1809014232285154462/original/4944d572-7868-43d3-8104-23e67c6627f2.png",
+ "1274579987120912871":"hosting/Hosting-1274579987120912871/original/2b4b18cf-7081-46eb-919c-8f081f6a9666.jpeg",
+ "1670290314150687418":"hosting/Hosting-1670290314150687418/original/ef2a229b-8ae8-42c0-ba74-c1dcef1c2ed0.jpeg",
+ "1662497116807287672":"hosting/Hosting-1662497116807287672/original/6d5ac40f-47f6-43d6-b619-d9ce55ec861b.jpeg",
+ "1610182351554132871":"hosting/Hosting-1610182351554132871/original/9721470c-49fe-43c9-9fa5-9f3fbc545e79.jpeg",
+ "1599554557996494443":"hosting/Hosting-1599554557996494443/original/e2a50665-4f3d-4c12-8f15-be0dbfd2ef5a.jpeg",
+ "1605301809233037850":"hosting/Hosting-1605301809233037850/original/18cfc459-d336-4616-a933-b59d78287445.jpeg",
+ "1768365996660576073":"hosting/Hosting-1768365996660576073/original/f601b852-dc6b-473b-9264-9628392a29be.png"
+};
+const $ = s => document.querySelector(s);
+const usd = x => "$" + Math.round(x).toLocaleString("en-US");
+const url = v => `https://www.airbnb.com/rooms/${v.id}?check_in=2027-03-05&check_out=2027-03-09&adults=9`;
+const img = (v,w) => `https://a0.muscache.com/im/pictures/${IMG[v.id]}?im_w=${w}`;
+const until = v => (v.cancel.match(/^Free cancellation until ([A-Z][a-z]+ \d+)/)||[,"24 hours only"])[1];
+const stars = v => v.rating ? `${v.rating.toFixed(v.rating%1?2:1)} (${v.rev})` : v.rev ? `${v.rev} review, unrated` : "None yet";
+let S = {n:9, fee:false, sort:"price", view:"cards", f:{}, kept:{}};
+try{ const k = JSON.parse(localStorage.getItem("cdc27-kept")||"{}"); if(k && typeof k==="object") S.kept = k; }catch(e){}
+const pp = v => v.total / S.n + (S.fee ? FEE * NIGHTS : 0);
+const passes = v => (!S.f.chef||v.chef) && (!S.f.cart||v.cart) && (!S.f.proof||v.rev>=3) && (!S.f.rooms||v.br>=6) && (!S.f.flex||v.flex) && (!S.f.kept||S.kept[v.id]);
+const noimg = e => { const a = e.target.closest("a,td"); e.target.remove(); if(a && a.classList.contains("ph")) a.insertAdjacentHTML("beforeend",'<span class="none">Photos on Airbnb &rarr;</span>'); };
+
+function render(){
+  const cmp = {price:(a,b)=>a.total-b.total, pricedesc:(a,b)=>b.total-a.total, proof:(a,b)=>(b.rev-a.rev)||(a.total-b.total), rooms:(a,b)=>(b.br-a.br)||(a.total-b.total)}[S.sort];
+  const rows = [...V].filter(passes).sort(cmp);
+  const feeNote = S.fee ? " incl. resort fee" : "";
+  $("#cards").innerHTML = rows.map((v,i)=>`
+    <article class="card ${S.kept[v.id]?"kept":""}">
+      <a class="ph" href="${url(v)}" target="_blank" rel="noopener" aria-label="Open ${v.name} on Airbnb"><img loading="lazy" referrerpolicy="no-referrer" src="${img(v,720)}" alt="${v.name}"><span class="rank">${i+1} of ${rows.length}</span></a>
+      <div class="cb">
+        <h2><a href="${url(v)}" target="_blank" rel="noopener">${v.name}</a></h2>
+        <div class="price"><b>${usd(pp(v))}</b><span>per person${feeNote} &middot; ${usd(v.total)} total${v.was?`, was ${usd(v.was)}`:""}</span></div>
+        <div class="facts">${v.br} bedrooms &middot; ${v.beds} beds &middot; ${v.ba} baths &middot; sleeps ${v.max>=16?"16+":v.max}</div>
+        <div class="tags">
+          <span class="tag ${v.rev>=3?"yes":v.rev?"":"warn"}">${v.rating?`&#9733; ${v.rating.toFixed(v.rating%1?2:1)} &middot; ${v.rev} review${v.rev>1?"s":""}`:v.rev?"1 review, unrated":"No reviews"}</span>
+          <span class="tag ${v.chef?"yes":""}">${v.chef?"Cook included":"No cook included"}</span>
+          <span class="tag ${v.cart?"yes":""}">${v.cart?"Golf cart included":"No golf cart"}</span>
+          <span class="tag">Free cancel: ${until(v)}</span>
+        </div>
+        <div class="pc">
+          <div class="p"><h3>Pros</h3><ul>${v.pro.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+          <div class="c"><h3>Cons</h3><ul>${v.con.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+        </div>
+        <div class="meta">Host: ${v.host}</div>
+        <div class="acts"><a class="btn" href="${url(v)}" target="_blank" rel="noopener">View on Airbnb</a><button class="btn" data-keep="${v.id}" aria-pressed="${!!S.kept[v.id]}">${S.kept[v.id]?"&#9733; Shortlisted":"&#9734; Shortlist"}</button></div>
+      </div>
+    </article>`).join("");
+  $("#tbody").innerHTML = rows.map(v=>`
+    <tr class="${S.kept[v.id]?"kept":""}">
+      <td><button class="star" data-keep="${v.id}" aria-pressed="${!!S.kept[v.id]}" aria-label="Shortlist ${v.name}">${S.kept[v.id]?"&#9733;":"&#9734;"}</button></td>
+      <td><a href="${url(v)}" target="_blank" rel="noopener"><img loading="lazy" referrerpolicy="no-referrer" src="${img(v,240)}" alt=""></a></td>
+      <td class="v"><a href="${url(v)}" target="_blank" rel="noopener">${v.name}</a></td>
+      <td class="n"><b>${usd(pp(v))}</b></td><td class="n">${usd(v.total)}</td>
+      <td class="n">${v.br}</td><td class="n">${v.beds}</td><td class="n">${v.ba}</td>
+      <td>${stars(v)}</td>
+      <td class="${v.chef?"y":"x"}">${v.chef?"Included":"No"}</td>
+      <td class="${v.cart?"y":"x"}">${v.cart?"Included":"No"}</td>
+      <td>${until(v)}</td>
+      <td><a href="${url(v)}" target="_blank" rel="noopener">Airbnb &rarr;</a></td>
+    </tr>`).join("");
+  document.querySelectorAll("#cards img,#tbody img").forEach(i=>i.addEventListener("error",noimg,{once:true}));
+  $("#cards").hidden = S.view!=="cards"; $("#tablewrap").hidden = S.view!=="table";
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===S.view));
+  $("#n").textContent=S.n; $("#less").disabled=S.n<=4; $("#more").disabled=S.n>=16;
+  $("#sort").value=S.sort; $("#fee").checked=S.fee;
+  document.querySelectorAll("[data-f]").forEach(c=>c.checked=!!S.f[c.dataset.f]);
+  const kn=Object.keys(S.kept).length; $("#keptn").textContent=kn?`(${kn})`:"";
+  const over = rows.filter(v=>S.n>v.max).length;
+  $("#count").textContent = (rows.length===V.length?`All 16 villas, split ${S.n} ways.`:rows.length?`${rows.length} of 16 villas, split ${S.n} ways.`:"No villa matches all of those filters. Untick one.")
+    + (S.n!==QUOTED_FOR?` Airbnb's totals were quoted for ${QUOTED_FOR} guests.`:"") + (over?` ${over} of these sleep fewer than ${S.n}.`:"");
+  window.claude?.hot?.snapshot?.(()=>({n:S.n,fee:S.fee,sort:S.sort,view:S.view,f:S.f}));
+}
+function start(d){
+  if(d && typeof d==="object"){ if(d.n>=4&&d.n<=16) S.n=d.n; S.fee=!!d.fee; if(["price","pricedesc","proof","rooms"].includes(d.sort)) S.sort=d.sort; if(d.view==="table") S.view="table"; if(d.f&&typeof d.f==="object") S.f=d.f; }
+  $("#less").onclick=()=>{S.n--;render()}; $("#more").onclick=()=>{S.n++;render()};
+  $("#sort").onchange=e=>{S.sort=e.target.value;render()};
+  $("#fee").onchange=e=>{S.fee=e.target.checked;render()};
+  document.querySelectorAll("[data-f]").forEach(c=>c.onchange=()=>{S.f[c.dataset.f]=c.checked;render()});
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{S.view=b.dataset.view;render()});
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-keep]"); if(!b) return; const id=b.dataset.keep;
+    if(S.kept[id]) delete S.kept[id]; else S.kept[id]=1; try{localStorage.setItem("cdc27-kept",JSON.stringify(S.kept))}catch(_){ } render();});
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
